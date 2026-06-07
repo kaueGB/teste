@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<title>Treino do Dia</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:sans-serif;background:#0f0f0f;color:#fff;min-height:100vh;padding:16px;}
+
+.header{text-align:center;margin-bottom:20px;}
+.date-label{font-size:12px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em;}
+.day-name{font-size:28px;font-weight:800;color:#fff;}
+.day-sub{font-size:13px;color:#666;margin-top:2px;}
+
+.toggle{display:flex;background:#1a1a1a;border-radius:50px;padding:4px;margin:0 auto 20px;width:fit-content;gap:4px;}
+.toggle-btn{padding:8px 20px;border-radius:50px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.toggle-btn.active{background:#fff;color:#000;}
+.toggle-btn:not(.active){background:transparent;color:#666;}
+
+/* TREINO CARD */
+.treino-card{border-radius:16px;padding:20px;margin-bottom:16px;}
+.treino-card.perna{background:linear-gradient(135deg,#1a0a2e,#2d1b4e);}
+.treino-card.peito{background:linear-gradient(135deg,#0a1a2e,#1b3a5e);}
+.treino-card.costas{background:linear-gradient(135deg,#0a2e1a,#1b5e3a);}
+.treino-card.descanso{background:linear-gradient(135deg,#1a1a1a,#2a2a2a);}
+
+.treino-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase;}
+.badge-perna{background:#7c3aed33;color:#c084fc;border:1px solid #7c3aed55;}
+.badge-peito{background:#1d4ed833;color:#60a5fa;border:1px solid #1d4ed855;}
+.badge-costas{background:#05965033;color:#34d399;border:1px solid #05965055;}
+.badge-descanso{background:#ffffff11;color:#888;border:1px solid #ffffff22;}
+
+.treino-title{font-size:22px;font-weight:800;margin-bottom:4px;}
+.treino-sub{font-size:13px;color:#aaa;margin-bottom:16px;}
+
+.ex-list{display:flex;flex-direction:column;gap:8px;}
+.ex-item{background:#ffffff0d;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.ex-left{flex:1;}
+.ex-name{font-size:13px;font-weight:600;color:#fff;}
+.ex-detail{font-size:11px;color:#888;margin-top:2px;}
+.ex-meta{font-size:11px;font-weight:600;color:#fff;background:#ffffff15;border-radius:8px;padding:3px 8px;white-space:nowrap;}
+.yt-btn{display:inline-block;background:#FF0000;color:#fff;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;}
+
+.tip-box{background:#ffffff0a;border:1px solid #ffffff15;border-radius:12px;padding:12px 14px;font-size:12px;color:#aaa;line-height:1.6;margin-top:12px;}
+.tip-box strong{color:#fff;}
+
+/* DESCANSO */
+.descanso-msg{text-align:center;padding:20px 0;}
+.descanso-icon{font-size:48px;margin-bottom:12px;}
+.descanso-title{font-size:20px;font-weight:800;margin-bottom:6px;}
+.descanso-sub{font-size:13px;color:#888;line-height:1.6;}
+
+/* PRÓXIMO */
+.proximo{background:#1a1a1a;border-radius:12px;padding:14px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;}
+.prox-label{font-size:11px;color:#666;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em;}
+.prox-val{font-size:14px;font-weight:700;color:#fff;}
+
+/* FOOTER */
+.footer{text-align:center;margin-top:20px;font-size:11px;color:#444;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="date-label">Treino de hoje</div>
+  <div class="day-name" id="dayName">—</div>
+  <div class="day-sub" id="dateStr">—</div>
+</div>
+
+<div class="toggle">
+  <button class="toggle-btn active" onclick="setLocal('academia')">🏋️ Academia</button>
+  <button class="toggle-btn" onclick="setLocal('casa')">🏠 Casa</button>
+</div>
+
+<div id="content"></div>
+
+<div class="footer">Atualiza automaticamente todo dia</div>
+
+<script>
+var local = 'academia';
+
+var dias = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+var meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+var treinos = {
+  academia: {
+    1: { // Segunda
+      tipo: 'perna',
+      titulo: 'Treino A — Pernas + Glúteos',
+      sub: 'Segunda-feira · Academia · ~55 min',
+      exercicios: [
+        {n:'Agachamento livre (barra)', d:'Principal — máximo retorno', s:'4 × 6–10', yt:'https://youtu.be/gmDBJYTgRUA'},
+        {n:'Leg press 45°', d:'Volume adicional', s:'3 × 10–12', yt:'https://youtu.be/IL4ebT8L1aQ'},
+        {n:'Stiff (barra ou halteres)', d:'Posterior + glúteo', s:'3 × 10–12', yt:'https://youtu.be/txBXA1dvlAQ'},
+        {n:'Avanço com halteres', d:'Unilateral — corrige desequilíbrio', s:'3 × 10–12/perna', yt:'https://youtu.be/a3-bQbTdA_0'},
+        {n:'Mesa flexora', d:'Isquiotibiais isolado', s:'3 × 12–15', yt:'https://youtu.be/Rvgt6SH4tXM'},
+        {n:'Panturrilha em pé (máquina)', d:'Alta repetição', s:'4 × 15–20', yt:null},
+      ],
+      tip: '<strong>Dica:</strong> Agachamento livre é o exercício com maior ativação muscular do corpo. Aprenda a técnica antes de aumentar carga.'
+    },
+    3: { // Quarta
+      tipo: 'peito',
+      titulo: 'Treino B — Peito + Tríceps',
+      sub: 'Quarta-feira · Academia · ~55 min',
+      exercicios: [
+        {n:'Supino reto (barra)', d:'Principal — máximo retorno', s:'4 × 6–10', yt:'https://youtu.be/IZL63x3I6lg'},
+        {n:'Supino inclinado (halteres)', d:'Parte superior do peitoral', s:'3 × 10–12', yt:'https://youtu.be/HaaWL7Gt4Cs'},
+        {n:'Crucifixo (halteres ou cabo)', d:'Isolamento — amplitude máxima', s:'3 × 12–15', yt:'https://youtu.be/GOj4TMPVuZg'},
+        {n:'Tríceps pulley (cabo reto)', d:'Mais eficiente para tríceps', s:'3 × 10–12', yt:'https://youtu.be/dqAtMFoUXys'},
+        {n:'Tríceps francês (haltere)', d:'Cabeça longa — volume', s:'3 × 10–12', yt:'https://youtu.be/9ozLIq3Nmkw'},
+        {n:'Mergulho entre bancos', d:'Fechamento + peso corporal', s:'3 × 12–15', yt:'https://youtu.be/NZM9dui2MZo'},
+      ],
+      tip: '<strong>Superset:</strong> supino inclinado + crucifixo sem pausa, descanse 75s após o par. Economiza 10 min.'
+    },
+    5: { // Sexta
+      tipo: 'costas',
+      titulo: 'Treino C — Costas + Bíceps',
+      sub: 'Sexta-feira · Academia · ~55 min',
+      exercicios: [
+        {n:'Remada curvada (barra)', d:'Principal — espessura das costas', s:'4 × 6–10', yt:'https://youtu.be/qjai6pjo_Xc'},
+        {n:'Puxada frontal (pulley)', d:'Largura das costas', s:'3 × 10–12', yt:'https://youtu.be/o_z4sPR3rqQ'},
+        {n:'Remada unilateral (halter)', d:'Amplitude + correção', s:'3 × 10–12/lado', yt:'https://youtu.be/o0T3AU3GAdA'},
+        {n:'Pullover (halter)', d:'Expansão torácica + serrilhado', s:'3 × 12–15', yt:'https://youtu.be/d03byiitA8o'},
+        {n:'Rosca direta (barra)', d:'Principal para bíceps', s:'3 × 8–12', yt:'https://youtu.be/C6A555xFnK4'},
+        {n:'Rosca martelo (halteres)', d:'Braquial + espessura', s:'3 × 10–12', yt:'https://youtu.be/hoObmG2c038'},
+      ],
+      tip: '<strong>Bíceps no final:</strong> já é recrutado em todo puxamento de costas — use menos carga mas faça com isolamento total.'
+    }
+  },
+  casa: {
+    1: {
+      tipo: 'perna',
+      titulo: 'Treino A — Pernas + Glúteos',
+      sub: 'Segunda-feira · Casa · ~55 min',
+      exercicios: [
+        {n:'Agachamento búlgaro', d:'Pé na cadeira atrás', s:'4 × 8–12/perna', yt:'https://youtu.be/a3-bQbTdA_0'},
+        {n:'Agachamento sumô', d:'Pés abertos — mochila nas costas', s:'3 × 15–20', yt:'https://youtu.be/gmDBJYTgRUA'},
+        {n:'Stiff unilateral', d:'Segure parede para equilíbrio', s:'3 × 12/perna', yt:'https://youtu.be/txBXA1dvlAQ'},
+        {n:'Avanço reverso', d:'Passo para trás — mais controle', s:'3 × 10–12/perna', yt:'https://youtu.be/IL4ebT8L1aQ'},
+        {n:'Glute bridge com pausa', d:'Deitado no chão — 2s no topo', s:'4 × 15–20', yt:'https://youtu.be/Rvgt6SH4tXM'},
+        {n:'Panturrilha no degrau', d:'Amplitude maior que no chão', s:'4 × 20–25', yt:null},
+      ],
+      tip: '<strong>Dica:</strong> Coloque livros na mochila para aumentar a dificuldade do búlgaro.'
+    },
+    3: {
+      tipo: 'peito',
+      titulo: 'Treino B — Peito + Tríceps',
+      sub: 'Quarta-feira · Casa · ~55 min',
+      exercicios: [
+        {n:'Flexão convencional', d:'= Supino reto', s:'4 × 8–15', yt:'https://youtu.be/IZL63x3I6lg'},
+        {n:'Flexão inclinada', d:'Mãos na cadeira — peitoral superior', s:'3 × 10–15', yt:'https://youtu.be/HaaWL7Gt4Cs'},
+        {n:'Flexão declinada', d:'Pés na cadeira — peitoral inferior', s:'3 × 10–15', yt:'https://youtu.be/9ozLIq3Nmkw'},
+        {n:'Flexão diamante', d:'Mãos em triângulo — isola tríceps', s:'3 × 8–12', yt:'https://youtu.be/dqAtMFoUXys'},
+        {n:'Mergulho entre cadeiras', d:'= Mergulho de academia', s:'3 × 10–15', yt:'https://youtu.be/NZM9dui2MZo'},
+        {n:'Flexão archer', d:'Lateral — 1 braço de cada vez', s:'3 × 6–10/lado', yt:'https://youtu.be/GOj4TMPVuZg'},
+      ],
+      tip: '<strong>Dica:</strong> Mochila com peso nas costas aumenta a dificuldade sem precisar de halteres.'
+    },
+    5: {
+      tipo: 'costas',
+      titulo: 'Treino C — Costas + Bíceps',
+      sub: 'Sexta-feira · Casa · ~55 min',
+      exercicios: [
+        {n:'Barra fixa pronada (pull-up)', d:'Palmas para frente — costas largas', s:'4 × máximo', yt:'https://youtu.be/qjai6pjo_Xc'},
+        {n:'Barra fixa supinada (chin-up)', d:'Palmas para você — mais bíceps', s:'3 × máximo', yt:'https://youtu.be/o_z4sPR3rqQ'},
+        {n:'Remada invertida na mesa (pronada)', d:'Deite sob a mesa e puxe', s:'4 × 10–15', yt:'https://youtu.be/o0T3AU3GAdA'},
+        {n:'Remada invertida na mesa (supinada)', d:'Palmas para cima — mais bíceps', s:'3 × 10–15', yt:'https://youtu.be/d03byiitA8o'},
+        {n:'Barra fixa pegada neutra', d:'Palmas uma para a outra', s:'3 × máximo', yt:'https://youtu.be/hoObmG2c038'},
+        {n:'Isometria no topo da barra', d:'Segura 10–30s no topo', s:'3 × 10–30s', yt:'https://youtu.be/C6A555xFnK4'},
+      ],
+      tip: '<strong>Não consegue barra ainda?</strong> Comece pela remada invertida na mesa. Em 4–6 semanas você já faz as primeiras repetições.'
+    }
+  }
+};
+
+var proximos = {
+  0: {label:'Segunda', tipo:'perna'},
+  1: {label:'Quarta', tipo:'peito'},
+  2: {label:'Quarta', tipo:'peito'},
+  3: {label:'Sexta', tipo:'costas'},
+  4: {label:'Sexta', tipo:'costas'},
+  5: {label:'Segunda', tipo:'perna'},
+  6: {label:'Segunda', tipo:'perna'},
+};
+
+var tipoLabel = {perna:'🦵 Pernas + Glúteos', peito:'💪 Peito + Tríceps', costas:'🏋️ Costas + Bíceps'};
+
+function setLocal(l){
+  local = l;
+  document.querySelectorAll('.toggle-btn').forEach(function(b){b.classList.remove('active');});
+  event.target.classList.add('active');
+  render();
+}
+
+function render(){
+  var now = new Date();
+  var dow = now.getDay(); // 0=dom, 1=seg...
+  var dateStr = now.getDate() + ' de ' + meses[now.getMonth()] + ' de ' + now.getFullYear();
+  document.getElementById('dayName').textContent = dias[dow];
+  document.getElementById('dateStr').textContent = dateStr;
+
+  var t = treinos[local][dow];
+  var html = '';
+
+  if(t){
+    html += '<div class="treino-card '+t.tipo+'">';
+    html += '<span class="treino-badge badge-'+t.tipo+'">'+t.tipo.toUpperCase()+'</span>';
+    html += '<div class="treino-title">'+t.titulo+'</div>';
+    html += '<div class="treino-sub">'+t.sub+'</div>';
+    html += '<div class="ex-list">';
+    t.exercicios.forEach(function(ex, i){
+      html += '<div class="ex-item">';
+      html += '<div class="ex-left">';
+      html += '<div class="ex-name">'+(i+1)+'. '+ex.n+'</div>';
+      html += '<div class="ex-detail">'+ex.d+'</div>';
+      html += '</div>';
+      html += '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">';
+      html += '<span class="ex-meta">'+ex.s+'</span>';
+      if(ex.yt) html += '<a class="yt-btn" href="'+ex.yt+'" target="_blank">▶ Ver</a>';
+      html += '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+    html += '<div class="tip-box">'+t.tip+'</div>';
+    html += '</div>';
+  } else {
+    var msgs = {
+      0: {icon:'😴', title:'Domingo — Recarga total', sub:'Descanse, curta a família e os amigos. Nada de treino hoje — seu corpo precisa recuperar para a semana.'},
+      2: {icon:'🚌', title:'Terça — Dia presencial', sub:'Sem treino hoje. Use o transporte para Anki + Mairo Vergara na ida. Na volta, podcast leve.'},
+      4: {icon:'🚌', title:'Quinta — Dia presencial', sub:'Sem treino hoje. Use o transporte para Anki + Mairo Vergara na ida. Na volta, podcast leve.'},
+      6: {icon:'📚', title:'Sábado — Estudos + descanso', sub:'Claude Code + leitura de manhã. Tarde toda livre para amigos e lazer.'},
+    };
+    var m = msgs[dow] || {icon:'😴', title:'Descanso', sub:'Aproveite o descanso!'};
+    html += '<div class="treino-card descanso">';
+    html += '<span class="treino-badge badge-descanso">DESCANSO</span>';
+    html += '<div class="descanso-msg">';
+    html += '<div class="descanso-icon">'+m.icon+'</div>';
+    html += '<div class="descanso-title">'+m.title+'</div>';
+    html += '<div class="descanso-sub">'+m.sub+'</div>';
+    html += '</div></div>';
+  }
+
+  // Próximo treino
+  var prox = proximos[dow];
+  html += '<div class="proximo">';
+  html += '<div><div class="prox-label">Próximo treino</div><div class="prox-val">'+tipoLabel[prox.tipo]+'</div></div>';
+  html += '<div style="text-align:right"><div class="prox-label">Quando</div><div class="prox-val">'+prox.label+'</div></div>';
+  html += '</div>';
+
+  document.getElementById('content').innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
